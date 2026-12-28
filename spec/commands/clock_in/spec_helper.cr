@@ -59,6 +59,14 @@ module ClockInSpecHelper
       .to_return(status: 200, body: body)
   end
 
+  def stub_shifts_by_date(days : Hash(String, String)) : Nil
+    WebMock.stub(:get, endpoint(Regex.new("/shifts"))).to_return do |request|
+      date = request.query_params["from"]
+      request.query_params["to"].should eq(date)
+      HTTP::Client::Response.new(200, body: days[date])
+    end
+  end
+
   def stub_clockin_success : Nil
     WebMock
       .stub(:post, endpoint("/clockins"))

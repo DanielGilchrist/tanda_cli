@@ -17,7 +17,7 @@ module TandaCLI
             elsif backdated?(time)
               nil
             else
-              worked_shifts(context, time)
+              shifts_for_validation(context, clock_type, time)
             end
 
           check_status!(context, clock_type, shifts) if shifts
@@ -69,6 +69,22 @@ module TandaCLI
           in Error::Base
             context.display.error!(moment)
           end
+        end
+
+        private def shifts_for_validation(context : Context, clock_type : ClockType, time : Time) : Array(Models::WorkedShift)
+          shifts = worked_shifts(context, time)
+          return shifts unless clock_type.finish? && shifts.empty?
+
+          # An overnight shift belongs to its start date. Don't revive an older missed
+          # clock-out if a later shift has already ended.
+          yesterday = worked_shifts(context, time.shift(days: -1))
+          latest = yesterday.max_by? { |shift| shift.last_event_time || shift.date }
+          return shifts unless latest && latest.open?
+
+          start_time = latest.start_time
+          return shifts unless start_time && time - start_time < Models::WorkedShift::MAX_SHIFT_LENGTH
+
+          [latest]
         end
 
         private def check_status!(context : Context, clock_type : ClockType, shifts : Array(Models::WorkedShift)) : Nil

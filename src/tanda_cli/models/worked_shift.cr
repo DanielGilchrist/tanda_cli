@@ -6,6 +6,8 @@ module TandaCLI
     struct WorkedShift
       include Utils::Mixins::PrettyTimes
 
+      MAX_SHIFT_LENGTH = 1.day
+
       def self.from?(api_shift : API::Types::Shift) : WorkedShift?
         return if api_shift.leave_request_id
 

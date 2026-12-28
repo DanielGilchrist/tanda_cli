@@ -7,10 +7,6 @@ module TandaCLI
   module Models
     # A shift's breaks measured against when the shift finished, or when we expect it to
     struct ShiftBreaks
-      # No shift runs longer than this, so without an expected finish it's our last resort
-      # for deciding a break can't still be running
-      MAX_SHIFT_LENGTH = 1.day
-
       @measured : Array(MeasuredBreak)? = nil
 
       def initialize(
@@ -121,7 +117,7 @@ module TandaCLI
         start_time = @shift.start_time || @expected_start_time
         return false if start_time.nil?
 
-        Utils::Time.now - start_time < MAX_SHIFT_LENGTH
+        Utils::Time.now - start_time < WorkedShift::MAX_SHIFT_LENGTH
       end
     end
   end
